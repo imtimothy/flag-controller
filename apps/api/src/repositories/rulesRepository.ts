@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 CVS Health and/or one of its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { Database } from '../types/database.js';
 import { and, count, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import type {
   CreateFeatureFlagRulePayload,
@@ -75,7 +75,7 @@ const RULES_TABLE_COLUMNS_JOINED = {
   },
 };
 
-function createRulesRepository(db: NodePgDatabase) {
+function createRulesRepository(db: Database) {
   const repository = {
     findOwningTeamId: async (id: string): Promise<string | null> => {
       const [row = null] = await db

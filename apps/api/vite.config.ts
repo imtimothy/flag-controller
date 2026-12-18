@@ -3,7 +3,10 @@
 
 /// <reference types="vitest" />
 import { resolve } from 'node:path';
-import { coverageConfigDefaults, defineConfig } from 'vitest/config';
+import { configDefaults, coverageConfigDefaults, defineConfig } from 'vitest/config';
+
+const setup = resolve(import.meta.dirname, 'src/test/setup.ts');
+const dbTests = '**/*.db.test.ts';
 
 export default defineConfig({
   resolve: {
@@ -33,8 +36,26 @@ export default defineConfig({
       },
     },
     globals: true,
-    setupFiles: resolve(import.meta.dirname, 'src/test/setup.ts'),
     mockReset: true,
     pool: 'forks',
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          exclude: [...configDefaults.exclude, dbTests],
+          setupFiles: [setup],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'db',
+          include: [dbTests],
+          globalSetup: [resolve(import.meta.dirname, 'src/test/db/globalSetup.ts')],
+          setupFiles: [setup, resolve(import.meta.dirname, 'src/test/db/testDb.ts')],
+        },
+      },
+    ],
   },
 });

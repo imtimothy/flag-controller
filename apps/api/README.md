@@ -111,7 +111,10 @@ Generates a new migration and runs all pending database migrations. Use this aft
 Builds the API and starts the compiled server
 
 ### `pnpm test`
-Runs the test suite
+Runs the test suite: the `unit` and `db` Vitest projects
+
+### `pnpm test:db`
+Runs only the database tests (`*.db.test.ts`) against an in-process PGlite. No Postgres install is needed
 
 ### `pnpm update:schemas`
 Runs the repo-level flagd schema sync command for the local API package
@@ -698,20 +701,19 @@ describe('featureFlagService', () => {
 
 #### Repository Tests
 
-Mock Drizzle using `mockDb()` from `test/mockDb.js`:
+Repository tests run against a real, migrated Postgres (PGlite) in `*.db.test.ts` files. See the [repository test rules](./src/test/README.md) for the checklist and the known gaps.
 
 ```ts
-import mockDb from 'test/mockDb.js';
+import { organizations } from 'db/schema/auth.js';
+import { db } from 'test/db/testDb.js';
 
-describe('featureFlagsRepository', () => {
-  it('finds a flag', async () => {
-    const [db, methods] = mockDb();
-    methods.execute.mockResolvedValue([{ id: '1', key: 'flag-1' }]);
+describe('organizationsRepository', () => {
+  it('finds an organization by slug', async () => {
+    await db.insert(organizations).values({ id: 'org-1', name: 'Org 1', slug: 'org-1', createdAt: new Date() });
 
-    const repository = createFeatureFlagsRepository(db);
-    const rows = await repository.findAll();
+    const result = await createOrganizationsRepository(db).getBySlug('org-1');
 
-    expect(rows[0].key).toEqual('flag-1');
+    expect(result).toEqual({ id: 'org-1', name: 'Org 1' });
   });
 });
 ```

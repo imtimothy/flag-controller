@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 CVS Health and/or one of its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { Database } from '../types/database.js';
 import { applications } from 'db/schema/applications.js';
 import { featureFlags } from 'db/schema/featureFlags.js';
 import { flagVariations } from 'db/schema/flagVariations.js';
@@ -36,7 +36,7 @@ const FLAG_VARIATIONS_COLUMNS = {
   value: flagVariations.value,
 };
 
-function createFlagVariationsRepository(db: NodePgDatabase) {
+function createFlagVariationsRepository(db: Database) {
   const repository = {
     findOwningTeamId: async (id: string) => {
       const [row = null] = await db

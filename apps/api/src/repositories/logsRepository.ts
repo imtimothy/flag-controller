@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 CVS Health and/or one of its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { Database } from '../types/database.js';
 import { and, count, countDistinct, eq, gte, ilike, inArray, lte, or, type SQL, type SQLWrapper } from 'drizzle-orm';
 import type { ActionType, SubjectType } from 'shared-types';
 
@@ -46,7 +46,7 @@ const ALL_TABLE_COLUMNS = {
   subjectType: logs.subjectType,
 };
 
-function createLogsRepository(db: NodePgDatabase) {
+function createLogsRepository(db: Database) {
   return {
     create: async (payload: LogInsert): Promise<LogSelect> => {
       const [inserted] = await db.insert(logs).values(payload).returning(ALL_TABLE_COLUMNS);

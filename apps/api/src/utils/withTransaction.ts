@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: © 2026 CVS Health and/or one of its affiliates.
 // SPDX-License-Identifier: Apache-2.0
 
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { Database } from '../types/database.js';
 
 import createRepositories, { type Repositories } from 'utils/createRepositories.js';
 import createServices from 'utils/createServices.js';
@@ -22,7 +22,7 @@ import type { Services } from '../types/services.js';
  */
 export type WithTransaction = <T>(fn: (repositories: Repositories, services: Services) => Promise<T>) => Promise<T>;
 
-export function createWithTransaction(db: NodePgDatabase): WithTransaction {
+export function createWithTransaction(db: Database): WithTransaction {
   return (fn) =>
     db.transaction((tx) => {
       const repositories = createRepositories(tx);

@@ -3,19 +3,17 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { organizations } from 'db/schema/auth.js';
 import createOrganizationsRepository from 'repositories/organizationsRepository.js';
+import { insertOrganization } from 'test/db/factories.js';
 import { db } from 'test/db/testDb.js';
 
 describe('organizationsRepository', () => {
   describe('getBySlug', () => {
     it('returns the organization with the slug', async () => {
-      await db.insert(organizations).values([
-        { id: 'org-1', name: 'Org 1', slug: 'org-1', createdAt: new Date() },
-        { id: 'org-2', name: 'Org 2', slug: 'org-2', createdAt: new Date() },
-      ]);
+      await insertOrganization(db, { id: 'org-1', name: 'Org 1', slug: 'globex' });
+      await insertOrganization(db, { id: 'org-2', name: 'Org 2', slug: 'acme' });
 
-      const result = await createOrganizationsRepository(db).getBySlug('org-2');
+      const result = await createOrganizationsRepository(db).getBySlug('acme');
 
       expect(result).toEqual({ id: 'org-2', name: 'Org 2' });
     });

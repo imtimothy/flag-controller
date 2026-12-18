@@ -701,19 +701,19 @@ describe('featureFlagService', () => {
 
 #### Repository Tests
 
-Repository tests run against a real, migrated Postgres (PGlite) in `*.db.test.ts` files. See the [repository test rules](./src/test/README.md) for the checklist and the known gaps.
+Repository tests run against a real, migrated Postgres (PGlite) in `*.db.test.ts` files. Seed rows with the factories in `test/db/factories.ts`. See the [repository test rules](./src/test/README.md) for the checklist, the factories and scenarios, and the known gaps.
 
 ```ts
-import { organizations } from 'db/schema/auth.js';
+import { insertOrganization } from 'test/db/factories.js';
 import { db } from 'test/db/testDb.js';
 
 describe('organizationsRepository', () => {
   it('finds an organization by slug', async () => {
-    await db.insert(organizations).values({ id: 'org-1', name: 'Org 1', slug: 'org-1', createdAt: new Date() });
+    const organization = await insertOrganization(db, { name: 'Org 1', slug: 'org-1' });
 
     const result = await createOrganizationsRepository(db).getBySlug('org-1');
 
-    expect(result).toEqual({ id: 'org-1', name: 'Org 1' });
+    expect(result).toEqual({ id: organization.id, name: 'Org 1' });
   });
 });
 ```
